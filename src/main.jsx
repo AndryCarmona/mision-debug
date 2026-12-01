@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { categories, exercises, integrator, locationExample, locationExercises } from './exercises.js'
-import { dataTypes, errorTypes, lessons } from './lessons.js'
+import { dataTypes, errorTypes, lessons, traceExample } from './lessons.js'
 import { CodeBlock, Hint } from './exercise-controls.jsx'
 import { Integrator, readIntegratorProgress } from './integrator.jsx'
 import { MiRuta } from './mi-ruta.jsx'
@@ -156,13 +156,17 @@ function DataTypeTheory() {
     <section className="theory" aria-labelledby="types-heading">
       <h2 id="types-heading">Cinco tipos de datos en Python</h2>
       <div className="theory-grid type-grid">
-        {dataTypes.map(({ name, type, definition, examples }) => (
+        {dataTypes.map(({ name, type, definition, examples, prediction }) => (
           <article className="card theory-card" key={type}>
             <h3><strong>{name}</strong> <code>{type}</code></h3>
             <p>{definition}</p>
             <ul className="value-examples" aria-label="Ejemplos">
               {examples.map(example => <li key={example}><code>{example}</code></li>)}
             </ul>
+            <details className="theory-prediction">
+              <summary>¿Qué resultado da <code>{prediction.expression}</code>?</summary>
+              <p><code>{prediction.result}</code> · {prediction.explanation}</p>
+            </details>
           </article>
         ))}
       </div>
@@ -175,23 +179,41 @@ function DataTypeTheory() {
   )
 }
 
+function TraceTheory() {
+  return (
+    <section className="theory" aria-labelledby="trace-heading">
+      <h2 id="trace-heading">Sigue las variables línea por línea</h2>
+      <article className="card theory-card">
+        <p><strong>Asignación.</strong> Con <code>=</code>, Python calcula primero lo que está a
+          la derecha y guarda el resultado en la variable de la izquierda.</p>
+        <p><strong>Salida.</strong> <code>print()</code> muestra el valor que recibe en ese momento.</p>
+        <CodeBlock code={traceExample.code} />
+        <ol className="trace-steps">
+          {traceExample.steps.map(step => <li key={step}>{step}</li>)}
+        </ol>
+      </article>
+    </section>
+  )
+}
+
 function ErrorTheory() {
   return (
     <section className="theory" aria-labelledby="errors-heading">
       <h2 id="errors-heading">Cuándo se detecta cada error</h2>
       <div className="theory-grid error-grid">
-        {errorTypes.map(({ name, when, code, effect, output }) => (
+        {errorTypes.map(({ name, when, code, effect, clue, output }) => (
           <article className="card theory-card" key={name}>
             <h3>{name}</h3>
-            <p>{when}</p>
+            <p><strong>Cuándo ocurre.</strong> {when}</p>
             <CodeBlock code={code} />
-            <p className="code-effect">{effect}</p>
+            <p className="code-effect"><strong>Qué pasa.</strong> {effect}</p>
             {output && (
               <dl className="outputs">
                 <div><dt>Esperado</dt><dd><code>{output.expected}</code></dd></div>
                 <div><dt>Obtenido</dt><dd><code>{output.actual}</code></dd></div>
               </dl>
             )}
+            <p><strong>Qué revisar.</strong> {clue}</p>
           </article>
         ))}
       </div>
@@ -219,11 +241,11 @@ function Lesson({ lesson, nextTitle, onSolve, onAdvance }) {
   return (
     <>
       {lesson.theory === 'types' && <DataTypeTheory />}
+      {lesson.theory === 'trace' && <TraceTheory />}
       {lesson.theory === 'errors' && <ErrorTheory />}
       <div className="exercise-layout">
         <section className="card" aria-labelledby="example-title">
-          <h2 id="example-title">{lesson.theory ? 'Fragmento de la práctica' : 'Ejemplo en Python'}</h2>
-          {lesson.explanation && <p>{lesson.explanation}</p>}
+          <h2 id="example-title">Fragmento de la práctica</h2>
           <CodeBlock code={lesson.code} />
         </section>
         <section className="card" aria-label="Práctica">
