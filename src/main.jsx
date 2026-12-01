@@ -4,6 +4,7 @@ import { categories, exercises, integrator, locationExample, locationExercises }
 import { dataTypes, errorTypes, lessons, traceExample } from './lessons.js'
 import { CodeBlock, Hint } from './exercise-controls.jsx'
 import { Integrator, readIntegratorProgress } from './integrator.jsx'
+import { MiRuta } from './mi-ruta.jsx'
 import './styles.css'
 
 function Exercise({ exercise, onSolve, onAdvance, onHome, onNextModule, isLast, nextModuleTitle }) {
@@ -349,12 +350,20 @@ function App() {
   const classificationDone = progress.solved === exercises.length
   const locationDone = progress.located === locationExercises.length
   const completed = progress.lessonCount + Number(classificationDone) + Number(locationDone) + Number(progress.integrated.completed)
-  const unitDone = completed === steps.length
   const lesson = lessons[active]
 
+  const focusOnNavigation = useRef(false)
+
+  useEffect(() => {
+    if (focusOnNavigation.current) {
+      heading.current.focus()
+      focusOnNavigation.current = false
+    }
+  }, [active])
+
   function navigate(step) {
+    focusOnNavigation.current = true
     setActive(step)
-    heading.current.focus()
   }
 
   function saveProgress(update) {
@@ -381,41 +390,17 @@ function App() {
         <div className="shell brand"><img src="./icon-192.png" alt="" width="40" height="40" /> Misión Debug</div>
       </header>
       <main className="shell">
-        {active !== null && <button className="back" onClick={() => navigate(null)}>← Volver a la ruta</button>}
-        <header className={active === null ? 'route-header' : 'activity-header'}>
-          <p className="unit-label">{active === null ? 'Unidad 1' : `Unidad 1 · Actividad ${active + 1} de ${steps.length}`}</p>
-          <h1 ref={heading} tabIndex={-1}>{active === null ? 'Ruta de aprendizaje' : steps[active].title}</h1>
-          {active === null && (
-            <>
-              <p className="route-intro">Aprende a leer código Python y a reconocer por qué falla.</p>
-              <div className="route-progress">
-                <progress value={completed} max={steps.length} aria-label="Avance de la unidad" />
-                <span>{unitDone ? 'Unidad completada' : `${completed} de ${steps.length} actividades completadas`}</span>
-              </div>
-              {!unitDone && <button className="primary" onClick={() => navigate(completed)}>Continuar</button>}
-            </>
-          )}
-        </header>
         {storageFailed && <p className="feedback error" role="status">El navegador no pudo guardar el avance en este dispositivo.</p>}
-        {active === null && (
-          <ol className="route-steps">
-            {steps.map((step, index) => {
-              const done = index < completed
-              const available = index <= completed
-              return (
-                <li className="route-step" key={step.title} data-current={index === completed}>
-                  <span className="step-number" aria-hidden="true">{done ? '✓' : index + 1}</span>
-                  <div className="step-content">
-                    <p className="step-status">{done ? 'Completada' : available ? 'Disponible' : 'Bloqueada'}</p>
-                    <h2>{step.title}</h2>
-                    <p>{step.summary}</p>
-                  </div>
-                  {available && <button aria-label={`${done ? 'Repasar' : 'Abrir'} ${step.title}`}
-                    onClick={() => navigate(index)}>{done ? 'Repasar' : 'Abrir'}</button>}
-                </li>
-              )
-            })}
-          </ol>
+        {active === null ? (
+          <MiRuta steps={steps} completed={completed} heading={heading} onOpen={navigate} />
+        ) : (
+          <>
+            <button className="back" onClick={() => navigate(null)}>← Volver a la ruta</button>
+            <header className="activity-header">
+              <p className="unit-label">{`Unidad 1 · Actividad ${active + 1} de ${steps.length}`}</p>
+              <h1 ref={heading} tabIndex={-1}>{steps[active].title}</h1>
+            </header>
+          </>
         )}
         {lesson && <Lesson key={active} lesson={lesson} nextTitle={steps[active + 1].title}
           onSolve={() => saveProgress({ lessonCount: active + 1 })}
