@@ -252,7 +252,6 @@ button:hover { box-shadow: inset 0 0 0 1px currentColor; }
   border-radius: .65rem;
 }
 .type-comparison code { background: #fff; }
-.error-grid .theory-card { border-top: .25rem solid #006357; }
 .code-effect, .error-grid .outputs + p { margin-top: .8rem; }
 .module-completion {
   margin-top: 1rem;
@@ -351,15 +350,14 @@ button:disabled { opacity: .65; cursor: default; box-shadow: none; }
 .lesson-header .unit-label { margin: .55rem 0 0; }
 .lesson-content .theory > h2,
 .practice-heading {
-  color: #633a0f;
-  background: #fff1d7;
-  border-inline-start: .25rem solid #bf7921;
+  color: #152f36;
+  background: #dcece8;
   border-radius: .35rem;
-  padding: .6rem .85rem;
-  margin-bottom: .85rem;
-  font-size: 1.35rem;
+  padding: .85rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 1.45rem;
+  font-weight: 800;
 }
-.lesson-content .type-grid .theory-card { border-top: .2rem solid #daa247; }
 .theory-prediction {
   background: #fff5e2;
   color: #4d3015;
@@ -367,6 +365,7 @@ button:disabled { opacity: .65; cursor: default; box-shadow: none; }
   border-radius: .55rem;
   padding-inline: .65rem;
 }
+.theory-prediction summary:hover { text-decoration: underline; }
 .theory-prediction form {
   display: grid;
   justify-items: start;
