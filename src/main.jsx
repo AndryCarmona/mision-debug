@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { categories, exercises, integrator, locationExample, locationExercises } from './exercises.js'
 import { dataTypes, errorTypes, lessons, traceExample } from './lessons.js'
@@ -151,6 +151,47 @@ function loadProgress() {
   }
 }
 
+function InlinePython({ text }) {
+  return text.split('`').map((part, index) =>
+    index % 2 === 0 ? part : <code key={index}>{part}</code>
+  )
+}
+
+function Prediction({ prediction }) {
+  const selectId = useId()
+  const [choice, setChoice] = useState('')
+  const [checked, setChecked] = useState(false)
+  const correct = checked && choice === prediction.result
+
+  return (
+    <details className="theory-prediction">
+      <summary>¿Qué resultado da <code>{prediction.expression}</code>?</summary>
+      <form onSubmit={event => {
+        event.preventDefault()
+        setChecked(true)
+      }}>
+        <label htmlFor={selectId}>Tu predicción</label>
+        <select id={selectId} value={choice} required onChange={event => {
+          setChoice(event.target.value)
+          setChecked(false)
+        }}>
+          <option value="">Elige un resultado</option>
+          {prediction.options.map(option => <option key={option}>{option}</option>)}
+        </select>
+        <button type="submit">Comprobar predicción</button>
+      </form>
+      <div role="status">
+        {checked && (
+          <p className={`feedback ${correct ? 'success' : 'error'}`}>
+            <strong>{correct ? 'Correcto.' : 'Inténtalo de nuevo.'}</strong>{' '}
+            <InlinePython text={correct ? prediction.explanation : prediction.hint} />
+          </p>
+        )}
+      </div>
+    </details>
+  )
+}
+
 function DataTypeTheory() {
   return (
     <section className="theory" aria-labelledby="types-heading">
@@ -159,14 +200,11 @@ function DataTypeTheory() {
         {dataTypes.map(({ name, type, definition, examples, prediction }) => (
           <article className="card theory-card" key={type}>
             <h3><strong>{name}</strong> <code>{type}</code></h3>
-            <p>{definition}</p>
+            <p><InlinePython text={definition} /></p>
             <ul className="value-examples" aria-label="Ejemplos">
               {examples.map(example => <li key={example}><code>{example}</code></li>)}
             </ul>
-            <details className="theory-prediction">
-              <summary>¿Qué resultado da <code>{prediction.expression}</code>?</summary>
-              <p><code>{prediction.result}</code> · {prediction.explanation}</p>
-            </details>
+            <Prediction prediction={prediction} />
           </article>
         ))}
       </div>
@@ -184,12 +222,15 @@ function TraceTheory() {
     <section className="theory" aria-labelledby="trace-heading">
       <h2 id="trace-heading">Sigue las variables línea por línea</h2>
       <article className="card theory-card">
-        <p><strong>Asignación.</strong> Con <code>=</code>, Python calcula primero lo que está a
-          la derecha y guarda el resultado en la variable de la izquierda.</p>
-        <p><strong>Salida.</strong> <code>print()</code> muestra el valor que recibe en ese momento.</p>
+        <h3>Ejemplo guiado · Saldo después de un gasto</h3>
         <CodeBlock code={traceExample.code} />
         <ol className="trace-steps">
-          {traceExample.steps.map(step => <li key={step}>{step}</li>)}
+          {traceExample.steps.map(({ title, description }) => (
+            <li key={title}>
+              <h4><InlinePython text={title} /></h4>
+              <p><InlinePython text={description} /></p>
+            </li>
+          ))}
         </ol>
       </article>
     </section>
@@ -239,46 +280,49 @@ function Lesson({ lesson, nextTitle, onSolve, onAdvance }) {
   }
 
   return (
-    <>
+    <div className="lesson-content">
       {lesson.theory === 'types' && <DataTypeTheory />}
       {lesson.theory === 'trace' && <TraceTheory />}
       {lesson.theory === 'errors' && <ErrorTheory />}
-      <div className="exercise-layout">
-        <section className="card" aria-labelledby="example-title">
-          <h2 id="example-title">Fragmento de la práctica</h2>
-          <CodeBlock code={lesson.code} />
-        </section>
-        <section className="card" aria-label="Práctica">
-          <form onSubmit={checkAnswer}>
-            <fieldset disabled={correct}>
-              <legend>{lesson.question}</legend>
-              {lesson.options.map((option, index) => (
-                <label className="option" key={option}>
-                  <input type="radio" name="lesson-answer" required checked={selection === index}
-                    onChange={() => {
-                      setSelection(index)
-                      setFeedback('')
-                    }} />
-                  {option}
-                </label>
-              ))}
-            </fieldset>
-            {!correct && <button className="primary" type="submit">Comprobar</button>}
-          </form>
-          <div role="status">
-            {feedback === 'incorrect' && <p className="feedback error"><strong>Respuesta incorrecta.</strong> {lesson.retry}</p>}
-            {correct && <p className="feedback success"><strong>Respuesta correcta.</strong> {lesson.feedback}</p>}
-          </div>
-          {correct && (
-            <section className="completion module-completion">
-              <h3 role="status">Has completado {lesson.title}</h3>
-              <p>Siguiente módulo <strong>{nextTitle}</strong></p>
-              <button className="primary" ref={next} onClick={onAdvance}>Abrir {nextTitle}</button>
-            </section>
-          )}
-        </section>
-      </div>
-    </>
+      <section aria-labelledby="practice-heading">
+        <h2 id="practice-heading" className="practice-heading">Práctica</h2>
+        <div className="exercise-layout">
+          <section className="card" aria-labelledby="example-title">
+            <h3 id="example-title">Fragmento de Python</h3>
+            <CodeBlock code={lesson.code} />
+          </section>
+          <section className="card" aria-label="Práctica">
+            <form onSubmit={checkAnswer}>
+              <fieldset disabled={correct}>
+                <legend>{lesson.question}</legend>
+                {lesson.options.map((option, index) => (
+                  <label className="option" key={option}>
+                    <input type="radio" name="lesson-answer" required checked={selection === index}
+                      onChange={() => {
+                        setSelection(index)
+                        setFeedback('')
+                      }} />
+                    {option}
+                  </label>
+                ))}
+              </fieldset>
+              {!correct && <button className="primary" type="submit">Comprobar</button>}
+            </form>
+            <div role="status">
+              {feedback === 'incorrect' && <p className="feedback error"><strong>Respuesta incorrecta.</strong> <InlinePython text={lesson.retry} /></p>}
+              {correct && <p className="feedback success"><strong>Respuesta correcta.</strong> <InlinePython text={lesson.feedback} /></p>}
+            </div>
+            {correct && (
+              <section className="completion module-completion">
+                <h3 role="status">Has completado {lesson.title}</h3>
+                <p>Siguiente módulo <strong>{nextTitle}</strong></p>
+                <button className="primary" ref={next} onClick={onAdvance}>Abrir {nextTitle}</button>
+              </section>
+            )}
+          </section>
+        </div>
+      </section>
+    </div>
   )
 }
 
@@ -396,9 +440,9 @@ function App() {
         ) : (
           <>
             <button className="back" onClick={() => navigate(null)}>← Volver a la ruta</button>
-            <header className="activity-header">
-              <p className="unit-label">{`Unidad 1 · Actividad ${active + 1} de ${steps.length}`}</p>
+            <header className={lesson ? 'activity-header lesson-header' : 'activity-header'}>
               <h1 ref={heading} tabIndex={-1}>{steps[active].title}</h1>
+              <p className="unit-label">{`Actividad ${active + 1} de ${steps.length}`}</p>
             </header>
           </>
         )}
