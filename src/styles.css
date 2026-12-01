@@ -338,3 +338,54 @@ button:disabled { opacity: .65; cursor: default; box-shadow: none; }
 @media (min-width: 1050px) {
   .route-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
+
+.lesson-header {
+  padding-block: 1rem;
+  margin-bottom: 1.6rem;
+  border-bottom: 2px solid #daa247;
+}
+.lesson-header h1 {
+  font-size: clamp(2.15rem, 6vw, 3.5rem);
+  font-weight: 800;
+}
+.lesson-header .unit-label { margin: .55rem 0 0; }
+.lesson-content .theory > h2,
+.practice-heading {
+  color: #633a0f;
+  background: #fff1d7;
+  border-inline-start: .25rem solid #bf7921;
+  border-radius: .35rem;
+  padding: .6rem .85rem;
+  margin-bottom: .85rem;
+  font-size: 1.35rem;
+}
+.lesson-content .type-grid .theory-card { border-top: .2rem solid #daa247; }
+.theory-prediction {
+  background: #fff5e2;
+  color: #4d3015;
+  border: 1px solid #e9c589;
+  border-radius: .55rem;
+  padding-inline: .65rem;
+}
+.theory-prediction form {
+  display: grid;
+  justify-items: start;
+  gap: .45rem;
+  padding-bottom: .65rem;
+}
+.theory-prediction label { font-weight: 650; }
+.theory-prediction select {
+  width: 100%;
+  min-height: 44px;
+  padding: .35rem;
+  color: #152f36;
+  background: #fff;
+  border: 1px solid #9b7040;
+  border-radius: .35rem;
+  font: inherit;
+}
+.theory-prediction .feedback { margin: 0 0 .65rem; }
+.trace-steps { margin-top: 1rem; }
+.trace-steps li + li { margin-top: .85rem; }
+.trace-steps h4 { margin: 0 0 .25rem; color: #633a0f; }
+.trace-steps li::marker { color: #633a0f; font-weight: 750; }
