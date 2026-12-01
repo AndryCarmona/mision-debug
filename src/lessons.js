@@ -13,7 +13,7 @@ export const lessons = [
   {
     title: 'Leer un fragmento',
     summary: 'Sigue los valores hasta la salida del programa.',
-    explanation: 'Sigue el orden de las instrucciones y anota el valor de cada variable. Una asignación calcula primero lo que está a la derecha de = y guarda el resultado en la variable de la izquierda. print muestra el valor que recibe.',
+    theory: 'trace',
     code: 'puntos = 4\nbono = 2\npuntos = puntos + bono\nprint(puntos)',
     question: '¿Qué número muestra la última línea?',
     options: ['2', '4', '6'],
@@ -35,30 +35,73 @@ export const lessons = [
 ]
 
 export const dataTypes = [
-  { name: 'Entero', type: 'int', definition: 'Representa un número sin parte fraccionaria.', examples: ['3', '-7'] },
-  { name: 'Decimal', type: 'float', definition: 'Representa un número de punto flotante. Python usa un punto para separar la parte decimal.', examples: ['2.5', '0.75'] },
-  { name: 'Cadena de texto', type: 'str', definition: 'Representa una secuencia de caracteres escrita entre comillas.', examples: ['"3"', '"hola"'] },
-  { name: 'Booleano', type: 'bool', definition: 'Representa uno de dos valores de verdad.', examples: ['True', 'False'] },
-  { name: 'Lista', type: 'list', definition: 'Agrupa elementos en orden, entre corchetes y separados por comas.', examples: ['[3]', '["pan", "leche"]'] },
+  {
+    name: 'Entero',
+    type: 'int',
+    definition: 'Representa un número sin parte fraccionaria. Es útil para contar elementos o registrar puntos.',
+    examples: ['3', '-7'],
+    prediction: { expression: '3 + 2', result: '5', explanation: 'Al sumar dos enteros obtienes un entero.' },
+  },
+  {
+    name: 'Decimal',
+    type: 'float',
+    definition: 'Representa un número de punto flotante. Puedes usarlo para medir una distancia. En Python, la parte decimal se separa con un punto.',
+    examples: ['2.5', '0.75'],
+    prediction: { expression: '2.5 + 0.75', result: '3.25', explanation: 'Esta suma produce un valor de tipo float.' },
+  },
+  {
+    name: 'Cadena de texto',
+    type: 'str',
+    definition: 'Representa texto escrito entre comillas. Puedes usarla para guardar nombres, mensajes o códigos como "007".',
+    examples: ['"3"', '"hola"'],
+    prediction: { expression: '"3" + "2"', result: '"32"', explanation: 'Con dos cadenas, + une el texto en el mismo orden.' },
+  },
+  {
+    name: 'Booleano',
+    type: 'bool',
+    definition: 'Representa una condición verdadera o falsa. Una comparación produce este tipo de valor.',
+    examples: ['True', 'False'],
+    prediction: { expression: '7 > 10', result: 'False', explanation: 'Siete es menor que diez, así que la comparación es falsa.' },
+  },
+  {
+    name: 'Lista',
+    type: 'list',
+    definition: 'Agrupa elementos en orden. Los índices empiezan en cero, así que el primero se consulta con [0].',
+    examples: ['[3]', '["pan", "leche"]'],
+    prediction: { expression: '["pan", "leche"][0]', result: '"pan"', explanation: 'El índice cero apunta al primer elemento.' },
+  },
 ]
+
+export const traceExample = {
+  code: 'saldo = 10\ngasto = 3\nsaldo = saldo - gasto\nprint(saldo)',
+  steps: [
+    'La línea 1 guarda 10 en saldo.',
+    'La línea 2 guarda 3 en gasto.',
+    'La línea 3 lee los valores actuales de saldo y gasto, resta 10 − 3 y guarda 7 en saldo.',
+    'La línea 4 muestra el valor actual de saldo: 7.',
+  ],
+}
 
 export const errorTypes = [
   {
     name: 'Sintaxis',
     when: 'Antes de ejecutar el fragmento, cuando Python analiza su estructura.',
     code: 'colores = ["rojo", "azul"\nprint(colores)',
+    clue: 'Revisa si quedaron comillas, paréntesis o corchetes abiertos. Si Python señala una línea, revisa también la anterior.',
     effect: 'Falta cerrar el corchete de la lista. Python señala un SyntaxError y el fragmento no se ejecuta.',
   },
   {
     name: 'Ejecución',
     when: 'Durante la ejecución, al llegar a una operación que falla.',
     code: 'total = 12\npersonas = 0\nprint(total / personas)',
+    clue: 'Lee la última línea del mensaje de error y revisa los valores que recibió la operación que falló.',
     effect: 'Dividir entre cero genera un ZeroDivisionError. La llamada a print se queda sin un valor que mostrar.',
   },
   {
     name: 'Lógica',
     when: 'Al probar el programa y comparar su salida con la que se esperaba.',
     code: 'temperaturas = [18, 24, 21]\nprint(min(temperaturas))',
+    clue: 'Calcula a mano la salida para una entrada pequeña. Después sigue las variables y compara con lo que muestra el programa.',
     effect: 'El programa debía mostrar la temperatura más alta. Al llamar a min, calcula la más baja.',
     output: { expected: '24', actual: '18' },
   },
